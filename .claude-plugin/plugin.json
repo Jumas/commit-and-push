@@ -1,0 +1,7 @@
+{
+  "name": "commit-and-push",
+  "version": "0.1.0",
+  "types": "./types/index.d.ts",
+  "author": { "name": "Alex Nikonov" },
+  "description": "Adds a button above the prompt box that asks the current session to commit and push."
+}

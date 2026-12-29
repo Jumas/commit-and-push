@@ -1,0 +1,6 @@
+{
+  "name": "commit-and-push",
+  "description": "Commit and push button for Claude Code sessions.",
+  "owner": { "name": "Alex Nikonov" },
+  "plugins": [{ "name": "commit-and-push", "source": "./" }]
+}
