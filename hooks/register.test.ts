@@ -205,7 +205,7 @@ test('a second click while the prompt is being sent does nothing', async ($, on)
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
 
   const first = ui.press(BUTTON)
-  // A loop of resolved promises would never let a slower engine answer.
+  // If nothing is submitted, this ends at the time limit. A loop of resolved promises would block the run.
   await isSubmitted
   await ui.press(BUTTON)
   start()

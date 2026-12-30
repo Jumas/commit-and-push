@@ -9,7 +9,7 @@ commit-and-push is a small, free mod for [Claude Code](https://code.claude.com/d
 </p>
 
 Platform: the Code tab of Claude Desktop. The mod is in use on Windows. The automated tests also run on Linux.
-It needs Claude Code 2.1.333 or later. See [Requirements](#requirements).
+It needs Claude Code 2.1.337 or later. See [Requirements](#requirements).
 
 This is a personal project. It is not affiliated with Anthropic.
 
@@ -144,7 +144,7 @@ Claude does the commit and the push. Your Claude Code permission settings apply 
 
 ## Requirements
 
-The mod needs Claude Code 2.1.333 or later. The minimum is the same on Windows and Linux.
+The mod needs Claude Code 2.1.337 or later. The minimum is the same on Windows and Linux.
 This is the version of Claude Code, not the version of Claude Desktop.
 
 Claude Desktop has its own copy of Claude Code. The `claude` command in a terminal is a separate copy, and its version can differ.

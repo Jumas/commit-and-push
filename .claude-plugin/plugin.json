@@ -1,7 +1,7 @@
 {
   "name": "commit-and-push",
   "version": "0.3.2",
-  "engines": { "claude-code": ">=2.1.333" },
+  "engines": { "claude-code": ">=2.1.337" },
   "types": "./types/index.d.ts",
   "author": { "name": "Alex Nikonov" },
   "license": "MIT",
