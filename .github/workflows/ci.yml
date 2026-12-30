@@ -12,24 +12,38 @@ on:
 permissions:
   contents: read
 
+env:
+  # An update during the job would replace the minimum version.
+  DISABLE_AUTOUPDATER: '1'
+
 jobs:
   check:
-    name: Validate & Test (${{ matrix.os }})
+    name: Validate & Test (${{ matrix.os }}, ${{ matrix.claude }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        claude: [latest, minimum]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      # Not pinned: users run the latest version, so CI must test the same one.
       - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code
+        shell: bash
+        env:
+          CLAUDE: ${{ matrix.claude }}
+        run: |
+          version=latest
+          if [ "$CLAUDE" = minimum ]; then
+            version=$(node -p "require('./.claude-plugin/plugin.json').engines['claude-code'].replace('>=', '')")
+          fi
+          npm install -g "@anthropic-ai/claude-code@$version"
+          claude --version
 
+      # Without --strict, a call that this version does not support is only a warning.
       - name: Validate
-        run: claude plugin validate .
+        run: claude plugin validate --strict .
 
       - name: Test
         run: claude plugin test .

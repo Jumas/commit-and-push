@@ -9,7 +9,7 @@ commit-and-push is a small, free mod for [Claude Code](https://code.claude.com/d
 </p>
 
 Platform: the Code tab of Claude Desktop. The mod is in use on Windows. The automated tests also run on Linux.
-It needs a Claude Code version that supports mods: 2.1.287 or later. It was tested with 2.1.358.
+It needs Claude Code 2.1.333 or later. See [Requirements](#requirements).
 
 This is a personal project. It is not affiliated with Anthropic.
 
@@ -142,6 +142,21 @@ If you change files without leaving the window, for example in its terminal, the
 
 Claude does the commit and the push. Your Claude Code permission settings apply as usual.
 
+## Requirements
+
+The mod needs Claude Code 2.1.333 or later. The minimum is the same on Windows and Linux.
+This is the version of Claude Code, not the version of Claude Desktop.
+
+Claude Desktop has its own copy of Claude Code. The `claude` command in a terminal is a separate copy, and its version can differ.
+
+| Copy | Check the version | Update |
+| --- | --- | --- |
+| Claude Desktop | Type `/status` in a local session | Update Claude Desktop, then start a new session |
+| Terminal | `claude --version` | `claude update` |
+
+On an older version, Claude Code does not install the mod from GitHub and tells you which version it needs.
+Versions before 2.1.323 do not check this. Update them first.
+
 ## Install
 
 The mod installs per machine. Repeat these steps on each computer.
@@ -221,7 +236,7 @@ claude plugin test .
 
 | File | Purpose |
 | --- | --- |
-| `.claude-plugin/plugin.json` | Mod name and version |
+| `.claude-plugin/plugin.json` | Mod name, version, and minimum Claude Code version |
 | `.claude-plugin/marketplace.json` | Makes this repository installable |
 | `hooks/register.tsx` | Draws the button, the checkboxes, and the custom prompt editor |
 | `hooks/prompt.ts` | Builds the text sent to the session |
@@ -231,7 +246,7 @@ claude plugin test .
 | `types/index.d.ts` | Types of the stored state |
 | `hooks/register.test.ts` | Tests |
 
-To release a version, change `version` in `plugin.json` and push a tag with the same number, for example `v0.3.1`.
+To release a version, change `version` in `plugin.json` and push a tag with the same number, for example `v0.3.2`.
 The release workflow creates the GitHub release.
 
 Agent rules are in [AGENTS.md](AGENTS.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).

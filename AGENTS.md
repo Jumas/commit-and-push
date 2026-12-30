@@ -10,7 +10,7 @@ The mod must work in Claude Desktop on Windows and on Linux.
 
 ## Core Architecture
 - **Claude Code mod**: A plugin with one hooks module. It has no build step and no dependencies.
-- **Manifest**: `.claude-plugin/plugin.json` holds the name and version.
+- **Manifest**: `.claude-plugin/plugin.json` holds the name, the version, and the minimum Claude Code version.
 - **Marketplace**: `.claude-plugin/marketplace.json` lets Claude install the mod from this repository.
 - **Button**: `hooks/register.tsx` draws the button, the checkboxes, and the custom prompt editor. It also submits the prompt.
 - **Git check**: `hooks/git.ts` reads whether there is anything to commit or push.
@@ -42,8 +42,9 @@ The mod must work in Claude Desktop on Windows and on Linux.
 
 ## Workflow and Quality
 - **Validation**: Run `claude plugin validate .` and `claude plugin test .` after each code change.
-- **CI**: `.github/workflows/ci.yml` runs both checks on Linux and Windows with the latest Claude Code version.
+- **CI**: `.github/workflows/ci.yml` runs both checks on Linux and Windows, with the latest and the minimum Claude Code version.
 - **Pre-commit**: `.pre-commit-config.yaml` checks the commit message and rejects Cyrillic text and file names. Install it with `pre-commit install -t pre-commit -t commit-msg`. Do not skip it with `--no-verify`.
+- **Minimum version**: `engines` in `plugin.json` sets it, and CI reads it from there. If the mod uses a newer API, increase it there and in `README.md`.
 - **Visual check**: The tests do not show the layout. Ask the user to check visual changes in Claude Desktop.
 - **Version**: Increase `version` in `plugin.json` for each release. Installed copies update by version.
 - **Git Protocol**: Agents MUST NOT stage, commit, or push changes without an explicit user request for EVERY individual commit. Approval for one task does not grant blanket permission for subsequent ones. The agent MUST provide a 'Hard Stop' before any Git operation, explicitly asking: "I am ready to commit/push these changes. Do you approve?" and waiting for a positive response. A click on the **Commit & push** button is that positive response, for one commit operation and one push. There are NO other exceptions.
