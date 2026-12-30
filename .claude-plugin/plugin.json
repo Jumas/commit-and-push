@@ -3,5 +3,9 @@
   "version": "0.3.0",
   "types": "./types/index.d.ts",
   "author": { "name": "Alex Nikonov" },
+  "license": "MIT",
+  "homepage": "https://github.com/Jumas/commit-and-push",
+  "repository": "https://github.com/Jumas/commit-and-push",
+  "keywords": ["git", "commit", "push", "button", "mod"],
   "description": "Adds a button above the prompt box that asks the current session to commit and push."
 }

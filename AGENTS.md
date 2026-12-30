@@ -1,7 +1,7 @@
 # commit-and-push Agent Guidelines
 
 ## Goal
-The user is tired of typing "commit and push" in every Claude Code session.
+People type "commit and push" again and again in Claude Code sessions.
 This mod adds a **Commit & push** button above the prompt box in Claude Desktop.
 One click tells the open session to commit and push its changes.
 Two checkboxes and a custom prompt let the user change the message.
@@ -40,11 +40,14 @@ The mod must work in Claude Desktop on Windows and on Linux.
 
 ## Workflow and Quality
 - **Validation**: Run `claude plugin validate .` and `claude plugin test .` after each code change.
+- **CI**: `.github/workflows/ci.yml` runs both checks on Linux and Windows with the latest Claude Code version.
+- **Pre-commit**: `.pre-commit-config.yaml` checks the commit message. Install it with `pre-commit install -t commit-msg`. Do not skip it with `--no-verify`.
 - **Visual check**: The tests do not show the layout. Ask the user to check visual changes in Claude Desktop.
 - **Version**: Increase `version` in `plugin.json` for each release. Installed copies update by version.
 - **Git Protocol**: Agents MUST NOT stage, commit, or push changes without an explicit user request for EVERY individual commit. Approval for one task does not grant blanket permission for subsequent ones. The agent MUST provide a 'Hard Stop' before any Git operation, explicitly asking: "I am ready to commit/push these changes. Do you approve?" and waiting for a positive response. A click on the **Commit & push** button is that positive response, for one commit operation and one push. There are NO other exceptions.
-- **Releases**: Creating or pushing a version tag is a Git operation. It needs the same explicit approval.
+- **Releases**: A `v*.*.*` tag starts `release.yml`. The tag MUST match `version` in `plugin.json`. Creating or pushing a version tag is a Git operation. It needs the same explicit approval.
 - **Git Commits**: Use Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `style:`, `test:`, `ci:`). No AI attribution in commit messages, pull requests, or issues.
+- **Public repository**: Write all files for readers outside the project.
 - **No Secrets in the Repo**: Never commit a token or personal paths.
 - **Temporary Files**: Use `.tmp/` for work-in-progress files.
 - **Documentation**: Update `README.md` in the same change when behavior changes.

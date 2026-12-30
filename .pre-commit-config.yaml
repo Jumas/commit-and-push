@@ -1,0 +1,12 @@
+# Install the tool:   uv tool install pre-commit
+# Enable hooks:       pre-commit install -t commit-msg
+
+repos:
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.4.0
+    hooks:
+      - id: conventional-pre-commit
+        # Validates the commit message against Conventional Commits
+        # (requires a prefix like feat:, fix:, docs:, refactor:, chore:, ...).
+        # Runs at the commit-msg stage.
+        stages: [commit-msg]

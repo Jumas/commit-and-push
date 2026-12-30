@@ -1,9 +1,36 @@
 # commit-and-push
 
-A Claude Code mod that adds a **Commit & push** button above the prompt box.
-Click it, and the open session commits and pushes its changes.
+Commit and push from Claude Code with one click, instead of typing the same message again and again.
 
-To the left of the button are two checkboxes and a **Custom prompt** button. They change the message that the session receives.
+commit-and-push is a small, free mod for [Claude Code](https://code.claude.com/docs/en/overview). It adds a **Commit & push** button above the prompt box. Click it, and the open session commits and pushes its changes.
+
+<p align="center">
+  <img src="docs/controls.png" alt="The controls above the prompt box: Custom prompt, Conventional Commits, No AI attribution, and Commit &amp; push" width="660">
+</p>
+
+Platform: the Code tab of Claude Desktop. The mod is in use on Windows. The automated tests also run on Linux.
+It needs a Claude Code version that supports mods: 2.1.287 or later. It was tested with 2.1.358.
+
+This is a personal project. It is not affiliated with Anthropic.
+
+## Why commit-and-push
+
+A session with Claude often ends with the same message: "commit and push". You type it many times a day.
+
+Often this message is not enough. A project can have its own rules:
+
+- Create a branch for each task.
+- Put the ticket number in the commit message.
+- Use Conventional Commits.
+- Do not add AI attribution.
+
+If the project instructions do not contain these rules, you must repeat them each time. If you forget one, you must fix the commit.
+
+commit-and-push removes this routine:
+
+- **One click** replaces the message.
+- **Two checkboxes** add the most common rules. Both are on by default.
+- **Custom prompt** adds your own instructions. Each project has its own text, and the mod adds it to each commit and push message.
 
 ## How it works
 
@@ -67,13 +94,22 @@ They are hidden while Claude is working.
 The mod checks Git at session start, after each turn, and after a folder change.
 Changes that you make outside the session appear after the next turn.
 
+## What the mod can access
+
+- It runs three read-only Git commands in the session folder: `git status`, `git remote`, and `git rev-list`.
+- It saves your custom prompts in the plugin storage of Claude Code on this computer.
+- It has no network access of its own and collects no data.
+- It sends a message to Claude only when you click **Commit & push**.
+
+Claude does the commit and the push. Your Claude Code permission settings apply as usual.
+
 ## Install
 
 The mod installs per machine. Repeat these steps on each computer.
 
 ### From GitHub
 
-This repository is private, so the machine needs Git access to GitHub. Run `gh auth login`, then `gh auth setup-git`.
+The machine needs `git`.
 
 In Claude Desktop:
 
@@ -130,7 +166,6 @@ To turn it on, add `autoUpdate` to the marketplace entry in `~/.claude/settings.
 - Restart Claude Desktop after you change this setting.
 - Claude checks for updates in the background, up to 10 minutes after your first message in a session.
 - The new version loads in the next session.
-- Git must have access to this private repository without a prompt. Run `gh auth setup-git` if it does not.
 - Repeat this on each computer.
 
 ## Development
@@ -151,4 +186,11 @@ claude plugin test .
 | `types/index.d.ts` | Types of the stored state |
 | `hooks/register.test.ts` | Tests |
 
-Agent rules are in [AGENTS.md](AGENTS.md).
+To release a version, change `version` in `plugin.json` and push a tag with the same number, for example `v0.3.0`.
+The release workflow creates the GitHub release.
+
+Agent rules are in [AGENTS.md](AGENTS.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)
