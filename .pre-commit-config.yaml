@@ -1,7 +1,22 @@
 # Install the tool:   uv tool install pre-commit
-# Enable hooks:       pre-commit install -t commit-msg
+# Enable hooks:       pre-commit install -t pre-commit -t commit-msg
+# Run by hand:        pre-commit run --all-files
 
 repos:
+  - repo: local
+    hooks:
+      # pygrep matches bytes. These are the UTF-8 forms of U+0400 to U+052F.
+      - id: no-cyrillic
+        name: no Cyrillic text
+        entry: '[\xd0-\xd3][\x80-\xbf]|\xd4[\x80-\xaf]'
+        language: pygrep
+        types: [text]
+      - id: no-cyrillic-names
+        name: no Cyrillic file names
+        entry: Rename the file with Latin letters.
+        language: fail
+        files: '[\u0400-\u052f]'
+
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v3.4.0
     hooks:

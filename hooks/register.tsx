@@ -87,6 +87,23 @@ export const register: Register = on => {
     return changed
   })
 
+  // Changes made outside Claude raise no event. The user comes back to the window after making them.
+  on('ui.message', { element: 'window-focus' }, async ($, e, next) => {
+    void refresh($)
+
+    return next(e)
+  })
+
+  // Not in the band: Desktop paints the band's background even around an element of zero size.
+  on('ui.render', { component: 'BesidePrompt' }, ($, e, next) => {
+    if (e.surface !== 'desktop') {
+      return next(e)
+    }
+    const { Client } = $.ui.resolve(e)
+
+    return <Client key="window-focus" module="./window-focus.tsx" props={null} width={0} height={0} />
+  })
+
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const hasWork = await read($, hasGitWork)
     const current = await read($, options)
@@ -198,7 +215,7 @@ export const register: Register = on => {
       const { Box, Button } = $.ui.resolve(e)
 
       return (
-        <Box justifyContent="flex-end" flexWrap="wrap" columnGap={2}>
+        <Box justifyContent="center" flexWrap="wrap" columnGap={2}>
           <Button
             key="custom-prompt"
             label={`${CUSTOM_PROMPT_LABEL}${isCustomized ? ' *' : ''}`}
@@ -234,7 +251,7 @@ export const register: Register = on => {
     )
 
     return (
-      <Box width="100%" justifyContent="flex-end" alignItems="center" flexWrap="wrap" columnGap="xs">
+      <Box width="100%" justifyContent="center" alignItems="center" flexWrap="wrap" columnGap="xs">
         {item(
           'custom-prompt',
           CUSTOM_PROMPT_LABEL,

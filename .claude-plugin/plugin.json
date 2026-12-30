@@ -1,6 +1,6 @@
 {
   "name": "commit-and-push",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "types": "./types/index.d.ts",
   "author": { "name": "Alex Nikonov" },
   "license": "MIT",

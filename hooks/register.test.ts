@@ -119,6 +119,43 @@ test('the button follows Git after a turn and a folder change', async ($, on) =>
   await ui.unmount()
 })
 
+test('the button follows Git when the user comes back to the window', async ($, on) => {
+  let git: Git = {}
+  let runs = 0
+  answerProject(on)
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('process.run', (_, e) => {
+    runs += 1
+
+    return answerGit(git, e.argv)
+  })
+  await $.session.start(START)
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  const beside = await $.ui.mount({
+    plugin: 'commit-and-push',
+    component: 'BesidePrompt',
+    surface: 'desktop',
+    // No free room beside the prompt, as in a narrow window.
+    props: { maxColumns: 0, floatRows: 0, floatColumns: 0, isWorking: false, view: {} },
+  })
+  const runsAtStart = runs
+
+  git = { status: ' M a.ts\n' }
+  await beside.setWindowFocused(false)
+  expect(runs).toBe(runsAtStart)
+  await beside.setWindowFocused(true)
+  expect(await band.find(BUTTON)).toBeDefined()
+
+  git = {}
+  await beside.setWindowFocused(false)
+  await beside.setWindowFocused(true)
+  expect(await band.find(BUTTON)).toBeUndefined()
+  // Desktop draws an empty band around anything the mod leaves there.
+  expect(await band.find({ type: 'Client' })).toBeUndefined()
+  await beside.unmount()
+  await band.unmount()
+})
+
 test('each checkbox adds or removes only its own rule', async ($, on) => {
   let submitted = ''
   answerProject(on)

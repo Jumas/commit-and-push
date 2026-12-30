@@ -85,14 +85,20 @@ The mod reads the text again on each click. If it cannot read the text, it shows
 
 ## When the button is visible
 
-The button, the checkboxes, and **Custom prompt** appear together at the right edge when the repository has one of these:
+The button, the checkboxes, and **Custom prompt** appear together above the prompt box when the repository has one of these:
 
 - Uncommitted changes, including new files.
 - Unpushed commits, if the repository has a remote.
 
 They are hidden while Claude is working.
-The mod checks Git at session start, after each turn, and after a folder change.
-Changes that you make outside the session appear after the next turn.
+The mod checks Git at these times:
+
+- At session start.
+- After each turn.
+- After a folder change.
+- When you return to the Claude Desktop window from another program.
+
+If you change files without leaving the window, for example in its terminal, the controls update at the next check.
 
 ## What the mod can access
 
@@ -183,10 +189,11 @@ claude plugin test .
 | `hooks/prompt.ts` | Builds the text sent to the session |
 | `hooks/custom-prompt.ts` | Reads and saves the custom prompt of a project |
 | `hooks/git.ts` | Checks for changes to commit or push |
+| `hooks/window-focus.tsx` | Reports that the user returned to the window |
 | `types/index.d.ts` | Types of the stored state |
 | `hooks/register.test.ts` | Tests |
 
-To release a version, change `version` in `plugin.json` and push a tag with the same number, for example `v0.3.0`.
+To release a version, change `version` in `plugin.json` and push a tag with the same number, for example `v0.3.1`.
 The release workflow creates the GitHub release.
 
 Agent rules are in [AGENTS.md](AGENTS.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).

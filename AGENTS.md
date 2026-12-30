@@ -14,6 +14,7 @@ The mod must work in Claude Desktop on Windows and on Linux.
 - **Marketplace**: `.claude-plugin/marketplace.json` lets Claude install the mod from this repository.
 - **Button**: `hooks/register.tsx` draws the button, the checkboxes, and the custom prompt editor. It also submits the prompt.
 - **Git check**: `hooks/git.ts` reads whether there is anything to commit or push.
+- **Window focus**: `hooks/window-focus.tsx` is an invisible element beside the prompt box. It starts a Git check when the user returns to the window.
 - **Custom prompt**: `hooks/custom-prompt.ts` reads and saves the user's text for each project in `$.store`.
 - **State**: `types/index.d.ts` declares the values that the mod keeps in `$.state`.
 - **Prompt**: `hooks/prompt.ts` builds the text that the session receives.
@@ -22,7 +23,8 @@ The mod must work in Claude Desktop on Windows and on Linux.
 ## Design Rules
 - **Read-only Git in the mod**: The mod may only read Git state. The session commits and pushes, so it can apply the rules of each project.
 - **Shown only when useful**: Show the controls only if there are uncommitted changes, or unpushed commits and a remote.
-- **Quiet look**: Keep the controls small, dim, and at the right edge.
+- **Empty band when hidden**: Draw nothing in `AbovePrompt` while the controls are hidden. Desktop paints a background around any element there, even an invisible one.
+- **Quiet look**: Keep the controls small, dim, and centered.
 - **One click, one approval**: A click approves one commit operation and one push in the open session. The prompt MUST say so.
 - **No automatic runs**: Never submit the prompt without a click.
 - **Hidden while busy**: Do not show the controls during a turn. A queued commit could include unfinished work.
@@ -41,7 +43,7 @@ The mod must work in Claude Desktop on Windows and on Linux.
 ## Workflow and Quality
 - **Validation**: Run `claude plugin validate .` and `claude plugin test .` after each code change.
 - **CI**: `.github/workflows/ci.yml` runs both checks on Linux and Windows with the latest Claude Code version.
-- **Pre-commit**: `.pre-commit-config.yaml` checks the commit message. Install it with `pre-commit install -t commit-msg`. Do not skip it with `--no-verify`.
+- **Pre-commit**: `.pre-commit-config.yaml` checks the commit message and rejects Cyrillic text and file names. Install it with `pre-commit install -t pre-commit -t commit-msg`. Do not skip it with `--no-verify`.
 - **Visual check**: The tests do not show the layout. Ask the user to check visual changes in Claude Desktop.
 - **Version**: Increase `version` in `plugin.json` for each release. Installed copies update by version.
 - **Git Protocol**: Agents MUST NOT stage, commit, or push changes without an explicit user request for EVERY individual commit. Approval for one task does not grant blanket permission for subsequent ones. The agent MUST provide a 'Hard Stop' before any Git operation, explicitly asking: "I am ready to commit/push these changes. Do you approve?" and waiting for a positive response. A click on the **Commit & push** button is that positive response, for one commit operation and one push. There are NO other exceptions.
