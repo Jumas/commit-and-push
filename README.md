@@ -186,7 +186,7 @@ Then start a new session. If the machine has no `claude` command, ask Claude in 
 ### Automatic
 
 Auto-update is off by default for marketplaces that Anthropic does not own.
-To turn it on, add `autoUpdate` to the marketplace entry in `~/.claude/settings.json`:
+To turn it on, add `autoUpdate` and `FORCE_AUTOUPDATE_PLUGINS` to `~/.claude/settings.json`. Keep your other settings:
 
 ```json
 {
@@ -198,9 +198,14 @@ To turn it on, add `autoUpdate` to the marketplace entry in `~/.claude/settings.
       },
       "autoUpdate": true
     }
+  },
+  "env": {
+    "FORCE_AUTOUPDATE_PLUGINS": "1"
   }
 }
 ```
+
+Claude Desktop turns off the updater of Claude Code in its sessions. Without `FORCE_AUTOUPDATE_PLUGINS`, this also stops plugin updates.
 
 - Restart Claude Desktop after you change this setting.
 - Claude checks for updates in the background, up to 10 minutes after your first message in a session.
