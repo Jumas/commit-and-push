@@ -1,4 +1,5 @@
-import { expect, test } from 'claude-code/testing'
+import type { On } from 'claude-code'
+import { expect, mock, test } from 'claude-code/testing'
 
 import { buildPrompt } from './prompt'
 
@@ -32,10 +33,16 @@ const answerGit = (git: Git, argv: readonly string[]) => ({
   },
 })
 
+const answerProject = (on: On, root = '/work/app', saved: Record<string, string> = {}) => {
+  mock.store(on, saved)
+  on('session.repo', () => ({ value: { root, remote: null, internal: false, name: null } }))
+}
+
 const START = { cwd: '/', surface: 'desktop', isInteractive: true } as const
 
 test('a press submits the prompt once', async ($, on) => {
   const submitted: string[] = []
+  answerProject(on)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('process.run', (_, e) => answerGit({ status: ' M a.ts\n' }, e.argv))
   on('prompt.submit', (_, e) => {
@@ -52,12 +59,13 @@ test('a press submits the prompt once', async ($, on) => {
     expect(submitted).toEqual([])
 
     await ui.press(BUTTON)
-    expect(submitted).toEqual([buildPrompt({ useConventionalCommits: true, omitAiAttribution: true })])
+    expect(submitted).toEqual([buildPrompt({ useConventionalCommits: true, omitAiAttribution: true }, '')])
     await ui.unmount()
   }
 })
 
 test('the button is hidden during a turn and a survey', async ($, on) => {
+  answerProject(on)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('process.run', (_, e) => answerGit({ status: ' M a.ts\n' }, e.argv))
   await $.session.start(START)
@@ -79,7 +87,8 @@ const CASES: readonly { name: string; git: Git; isShown: boolean }[] = [
 
 for (const { name, git, isShown } of CASES) {
   test(`${name}: the button is ${isShown ? 'shown' : 'hidden'}`, async ($, on) => {
-    on('session.start', (_, e) => ({ cwd: e.cwd }))
+    answerProject(on)
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
     on('process.run', (_, e) => answerGit(git, e.argv))
     await $.session.start(START)
 
@@ -91,6 +100,7 @@ for (const { name, git, isShown } of CASES) {
 
 test('the button follows Git after a turn and a folder change', async ($, on) => {
   let git: Git = {}
+  answerProject(on)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('turn.complete', () => ({ text: '' }))
   on('classic.CwdChanged', () => ({}))
@@ -111,6 +121,7 @@ test('the button follows Git after a turn and a folder change', async ($, on) =>
 
 test('each checkbox adds or removes only its own rule', async ($, on) => {
   let submitted = ''
+  answerProject(on)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('process.run', (_, e) => answerGit({ status: ' M a.ts\n' }, e.argv))
   on('prompt.submit', (_, e) => {
@@ -137,6 +148,7 @@ test('each checkbox adds or removes only its own rule', async ($, on) => {
 test('a second click while the prompt is being sent does nothing', async ($, on) => {
   const submitted: string[] = []
   let start = () => {}
+  answerProject(on)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('process.run', (_, e) => answerGit({ status: ' M a.ts\n' }, e.argv))
   on('prompt.submit', async (_, e) => {
@@ -160,5 +172,73 @@ test('a second click while the prompt is being sent does nothing', async ($, on)
 
   expect(submitted.length).toBe(1)
   expect((await ui.find(BUTTON))?.text).toContain('Commit & push')
+  await ui.unmount()
+})
+
+const ALL_ON = { useConventionalCommits: true, omitAiAttribution: true }
+
+test('a saved custom prompt is added for its project only', async ($, on) => {
+  let root = '/work/app'
+  let submitted = ''
+  mock.store(on)
+  on('session.repo', () => ({ value: { root, remote: null, internal: false, name: null } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('process.run', (_, e) => answerGit({ status: ' M a.ts\n' }, e.argv))
+  on('prompt.submit', (_, e) => {
+    submitted = e.text
+
+    return { text: e.text }
+  })
+  await $.session.start(START)
+
+  for (const surface of ['desktop', 'terminal'] as const) {
+    root = '/work/app'
+    const text = `Create a branch.\nUse ${surface}.`
+    const ui = await $.ui.mount({ ...BAND, surface, props: PROPS })
+    await ui.press({ key: 'custom-prompt' })
+    expect(await ui.find(BUTTON)).toBeUndefined()
+    await ui.input({ key: 'custom-prompt-text', text, kind: 'submit' })
+
+    await ui.press(BUTTON)
+    expect(submitted).toBe(buildPrompt(ALL_ON, text))
+    expect(submitted).toContain(`Co-Authored-By lines.\n${text}`)
+
+    root = '/work/other'
+    await ui.press(BUTTON)
+    expect(submitted).toBe(buildPrompt(ALL_ON, ''))
+    await ui.unmount()
+  }
+})
+
+test('Cancel keeps the saved text, OK saves, and an empty text clears it', async ($, on) => {
+  let submitted = ''
+  answerProject(on, '/work/app', { 'customPrompt:/work/app': 'Old text.' })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('process.run', (_, e) => answerGit({ status: ' M a.ts\n' }, e.argv))
+  on('prompt.submit', (_, e) => {
+    submitted = e.text
+
+    return { text: e.text }
+  })
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  const readSent = async () => {
+    await ui.press(BUTTON)
+
+    return submitted
+  }
+
+  await ui.press({ key: 'custom-prompt' })
+  await ui.input({ key: 'custom-prompt-text', text: 'Dropped.', kind: 'change' })
+  await ui.press({ key: 'custom-prompt-cancel' })
+  expect(await readSent()).toBe(buildPrompt(ALL_ON, 'Old text.'))
+
+  await ui.press({ key: 'custom-prompt' })
+  await ui.input({ key: 'custom-prompt-text', text: 'New text.', kind: 'submit' })
+  expect(await readSent()).toBe(buildPrompt(ALL_ON, 'New text.'))
+
+  await ui.press({ key: 'custom-prompt' })
+  await ui.input({ key: 'custom-prompt-text', text: '  ', kind: 'submit' })
+  expect(await readSent()).toBe(buildPrompt(ALL_ON, ''))
   await ui.unmount()
 })
