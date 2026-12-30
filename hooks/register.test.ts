@@ -133,3 +133,32 @@ test('each checkbox adds or removes only its own rule', async ($, on) => {
   expect(await pressAndRead('omitAiAttribution')).toEqual([true, true])
   await ui.unmount()
 })
+
+test('a second click while the prompt is being sent does nothing', async ($, on) => {
+  const submitted: string[] = []
+  let start = () => {}
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('process.run', (_, e) => answerGit({ status: ' M a.ts\n' }, e.argv))
+  on('prompt.submit', async (_, e) => {
+    submitted.push(e.text)
+    await new Promise<void>(resolve => {
+      start = resolve
+    })
+
+    return { text: e.text }
+  })
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+
+  const first = ui.press(BUTTON)
+  while (submitted.length === 0) {
+    await Promise.resolve()
+  }
+  await ui.press(BUTTON)
+  start()
+  await first
+
+  expect(submitted.length).toBe(1)
+  expect((await ui.find(BUTTON))?.text).toContain('Commit & push')
+  await ui.unmount()
+})

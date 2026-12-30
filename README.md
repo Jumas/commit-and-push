@@ -5,17 +5,17 @@ Click it, and the open session commits and pushes its changes.
 
 ## How it works
 
-The button sends a prepared prompt to the current session. Claude then runs Git with these rules:
+The button sends a short prompt to the current session. Claude then runs Git.
 
-- Follow the commit rules of the project.
-- Stay on the current branch.
-- Leave out secrets, temporary files, and unrelated changes.
-- Push existing unpushed commits if there is nothing new to commit.
-- Never force-push or skip hooks.
-- Stop and report if there is no repository, no remote, or the push fails.
+The prompt says two things, plus one line for each checkbox:
 
-One click approves one commit operation and one push.
-To change these rules, edit [hooks/prompt.ts](hooks/prompt.ts).
+- Commit and push the current changes.
+- The click approves one commit operation and one push.
+
+All other rules come from your project and your `CLAUDE.md` or `AGENTS.md`.
+To change the prompt, edit [hooks/prompt.ts](hooks/prompt.ts).
+
+After a click, the button shows **Sending...** until the turn starts. More clicks do nothing in that time.
 
 ## Checkboxes
 
@@ -65,6 +65,44 @@ claude plugin install commit-and-push --marketplace Jumas/commit-and-push
 claude plugin marketplace add <path to this folder>
 claude plugin install commit-and-push@commit-and-push
 ```
+
+## Update
+
+An update arrives only if `version` in `.claude-plugin/plugin.json` changed. New commits alone are not enough.
+
+### Manual
+
+```shell
+claude plugin marketplace update commit-and-push
+claude plugin update commit-and-push@commit-and-push
+```
+
+Then start a new session. If the machine has no `claude` command, ask Claude in any session to update the plugin.
+
+### Automatic
+
+Auto-update is off by default for marketplaces that Anthropic does not own.
+To turn it on, add `autoUpdate` to the marketplace entry in `~/.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "commit-and-push": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/Jumas/commit-and-push.git"
+      },
+      "autoUpdate": true
+    }
+  }
+}
+```
+
+- Restart Claude Desktop after you change this setting.
+- Claude checks for updates in the background, up to 10 minutes after your first message in a session.
+- The new version loads in the next session.
+- Git must have access to this private repository without a prompt. Run `gh auth setup-git` if it does not.
+- Repeat this on each computer.
 
 ## Development
 

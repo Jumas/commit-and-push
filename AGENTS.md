@@ -24,7 +24,8 @@ The mod must work in Claude Desktop on Windows and on Linux.
 - **One click, one approval**: A click approves one commit operation and one push in the open session. The prompt MUST say so.
 - **No automatic runs**: Never submit the prompt without a click.
 - **Hidden while busy**: Do not show the button during a turn. A queued commit could include unfinished work.
-- **Safe prompt**: The prompt MUST always forbid force-push, skipped hooks, and secrets.
+- **Short prompt**: The prompt holds only the request, the approval, and the checkbox rules. Do not add other rules. Do not name a branch: some projects require a new one.
+- **One send at a time**: Ignore clicks until the submitted turn starts. A second click would approve a second commit.
 - **Checkboxes**: "Conventional Commits" and "No AI attribution" each add one rule to the prompt. Both MUST be on in each new session.
 
 ## API Reference
