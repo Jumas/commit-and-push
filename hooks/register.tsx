@@ -23,7 +23,10 @@ const NO_CUSTOM_PROMPT_ICON = icon(PENCIL)
 const CUSTOM_PROMPT_ICON = icon(`${PENCIL}<circle cx="12.5" cy="12.5" r="2.5" fill="#d97757" stroke="none"/>`)
 
 // The app paints its own hover background on each button. This padding keeps it off the text.
-const PADDING = { paddingX: 'sm', paddingY: 'xs' } as const
+// Horizontal only: vertical padding makes the whole band taller.
+const PADDING = { paddingX: 'sm' } as const
+// Desktop pads the band to 48px and drops vertical margins. A row shorter than its text overlaps that padding.
+const DESKTOP_ROW_HEIGHT = 0.6
 const HOVER = { color: 'text', dimColor: false, underline: true } as const
 
 const CHECKBOXES: readonly { name: keyof Options; label: string }[] = [
@@ -251,24 +254,31 @@ export const register: Register = on => {
     )
 
     return (
-      <Box width="100%" justifyContent="center" alignItems="center" flexWrap="wrap" columnGap="xs">
-        {item(
-          'custom-prompt',
-          CUSTOM_PROMPT_LABEL,
-          `${CUSTOM_PROMPT_LABEL}: ${isCustomized ? 'set' : 'empty'}`,
-          isCustomized ? CUSTOM_PROMPT_ICON : NO_CUSTOM_PROMPT_ICON,
-          openEditor,
-        )}
-        {CHECKBOXES.map(({ name, label }) =>
-          item(
-            name,
-            label,
-            `${label}: ${current[name] ? 'on' : 'off'}`,
-            current[name] ? CHECKED_ICON : UNCHECKED_ICON,
-            toggle(name),
-          ),
-        )}
-        {item('commit-and-push', commitLabel, commitLabel, ICON, submit)}
+      <Box
+        width="100%"
+        justifyContent="center"
+        alignItems="center"
+        height={e.surface === 'desktop' ? DESKTOP_ROW_HEIGHT : undefined}
+      >
+        <Box width="100%" justifyContent="center" alignItems="center" flexWrap="wrap" columnGap="xs">
+          {item(
+            'custom-prompt',
+            CUSTOM_PROMPT_LABEL,
+            `${CUSTOM_PROMPT_LABEL}: ${isCustomized ? 'set' : 'empty'}`,
+            isCustomized ? CUSTOM_PROMPT_ICON : NO_CUSTOM_PROMPT_ICON,
+            openEditor,
+          )}
+          {CHECKBOXES.map(({ name, label }) =>
+            item(
+              name,
+              label,
+              `${label}: ${current[name] ? 'on' : 'off'}`,
+              current[name] ? CHECKED_ICON : UNCHECKED_ICON,
+              toggle(name),
+            ),
+          )}
+          {item('commit-and-push', commitLabel, commitLabel, ICON, submit)}
+        </Box>
       </Box>
     )
   })
