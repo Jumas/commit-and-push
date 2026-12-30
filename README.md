@@ -17,20 +17,53 @@ This is a personal project. It is not affiliated with Anthropic.
 
 A session with Claude often ends with the same message: "commit and push". You type it many times a day.
 
-Often this message is not enough. A project can have its own rules:
+Often this message is not enough. You also type "make a PR" and "watch the PR". A project can have its own rules too:
 
 - Create a branch for each task.
 - Put the ticket number in the commit message.
 - Use Conventional Commits.
 - Do not add AI attribution.
 
-If the project instructions do not contain these rules, you must repeat them each time. If you forget one, you must fix the commit.
+If the project instructions do not contain these steps and rules, you must repeat them each time. If you forget one, you must fix the result.
 
 commit-and-push removes this routine:
 
 - **One click** replaces the message.
 - **Two checkboxes** add the most common rules. Both are on by default.
-- **Custom prompt** adds your own instructions. Each project has its own text, and the mod adds it to each commit and push message.
+- **Custom prompt** adds your own instructions, for example to open a pull request and watch it. Each project has its own text, and the mod adds it to each commit and push message.
+
+## Examples
+
+Click **Custom prompt**, paste one of these texts, and click **OK**. From then on, one click on **Commit & push** does all of it.
+
+### Commit, push, open a PR, and watch it
+
+```text
+- If the current branch is the default branch, create a new branch first.
+- After the push, open a pull request. If the branch already has one, update its description.
+- Watch the pull request until it is merged or closed. Fix failed checks and address review comments from project members.
+- You may make more commits and pushes to this branch for these fixes.
+- Do not merge the pull request.
+```
+
+Keep the line about more commits and pushes. Without it, the message approves only one commit operation and one push.
+
+### Commit, push, and open a PR
+
+```text
+- If the current branch is the default branch, create a new branch first.
+- After the push, open a pull request. If the branch already has one, update its description.
+```
+
+### Follow the rules of a team
+
+```text
+- Create a branch with the name feature/<ticket number>.
+- Put the ticket number at the end of the commit title.
+```
+
+To open and watch pull requests, Claude needs access to your Git host. For GitHub, install the [GitHub CLI](https://cli.github.com/) and run `gh auth login`.
+Claude watches the pull request only while the session is open.
 
 ## How it works
 
@@ -62,7 +95,7 @@ If you clear a checkbox, the prompt omits that rule. The rules of the project st
 
 ## Custom prompt
 
-Use **Custom prompt** to add your own text to each message in this project.
+Use **Custom prompt** to add your own text to each message in this project. See [Examples](#examples).
 
 1. Click **Custom prompt**, to the left of the checkboxes.
 2. Enter the text.
