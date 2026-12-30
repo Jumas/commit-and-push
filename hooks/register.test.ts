@@ -185,6 +185,10 @@ test('each checkbox adds or removes only its own rule', async ($, on) => {
 test('a second click while the prompt is being sent does nothing', async ($, on) => {
   const submitted: string[] = []
   let start = () => {}
+  let markSubmitted = () => {}
+  const isSubmitted = new Promise<void>(resolve => {
+    markSubmitted = resolve
+  })
   answerProject(on)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('process.run', (_, e) => answerGit({ status: ' M a.ts\n' }, e.argv))
@@ -192,6 +196,7 @@ test('a second click while the prompt is being sent does nothing', async ($, on)
     submitted.push(e.text)
     await new Promise<void>(resolve => {
       start = resolve
+      markSubmitted()
     })
 
     return { text: e.text }
@@ -200,9 +205,8 @@ test('a second click while the prompt is being sent does nothing', async ($, on)
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
 
   const first = ui.press(BUTTON)
-  while (submitted.length === 0) {
-    await Promise.resolve()
-  }
+  // A loop of resolved promises would never let a slower engine answer.
+  await isSubmitted
   await ui.press(BUTTON)
   start()
   await first

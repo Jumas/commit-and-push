@@ -20,6 +20,7 @@ jobs:
   check:
     name: Validate & Test (${{ matrix.os }}, ${{ matrix.claude }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
