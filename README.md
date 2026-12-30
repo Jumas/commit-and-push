@@ -5,7 +5,7 @@ Commit and push from Claude Code with one click, instead of typing the same mess
 commit-and-push is a small, free mod for [Claude Code](https://code.claude.com/docs/en/overview). It adds a **Commit & push** button above the prompt box. Click it, and the open session commits and pushes its changes.
 
 <p align="center">
-  <img src="docs/controls.png" alt="The controls above the prompt box: Custom prompt, Conventional Commits, No AI attribution, and Commit &amp; push" width="660">
+  <img src="docs/controls.png" alt="The controls above the prompt box: Custom prompt, Conventional Commits, No AI attribution, and Commit &amp; push" width="643">
 </p>
 
 Platform: the Code tab of Claude Desktop. The mod is in use on Windows. The automated tests also run on Linux.
