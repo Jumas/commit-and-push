@@ -246,8 +246,16 @@ claude plugin test .
 | `types/index.d.ts` | Types of the stored state |
 | `hooks/register.test.ts` | Tests |
 
-To release a version, change `version` in `plugin.json` and push a tag with the same number, for example `v0.3.2`.
+To release a version:
+
+1. Push all changes to `main` without a new `version`. Wait for CI to pass.
+2. Change `version` in `plugin.json` in a separate commit and push it. Wait for CI to pass.
+3. Push a tag with the same number on that commit, for example `v0.3.2`.
+
 The release workflow creates the GitHub release.
+
+Auto-update reads `main`, not tags, so users can get the new version right after step 2.
+If you must fix something after step 2, increase `version` again. Otherwise, updated copies do not get the fix.
 
 Agent rules are in [AGENTS.md](AGENTS.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
